@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Learn with Rony — Premium Analytics Dashboard</title>
+<meta name="description" content="Learn with Rony — A futuristic premium analytics dashboard with neon purple aesthetics."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg: hsl(260,20%,5%);
+  --fg: hsl(270,20%,92%);
+  --card: hsla(260,40%,12%,0.6);
+  --card-solid: hsl(260,25%,8%);
+  --muted: hsl(260,10%,50%);
+  --border: hsla(270,100%,65%,0.12);
+  --border-hover: hsla(270,100%,65%,0.3);
+  --primary: hsl(270,100%,65%);
+  --accent: hsl(280,100%,70%);
+  --neon-dim: hsl(265,80%,45%);
+  --surface: hsl(260,30%,10%);
+  --radius: 0.75rem;
+}
+body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.font-display{font-family:'Orbitron',sans-serif}
+
+/* Glass card */
+.glass-card{
+  background:var(--card);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  transition:border-color .3s,box-shadow .3s,transform .3s;
+}
+.glass-card:hover{
+  border-color:var(--border-hover);
+  box-shadow:0 0 20px hsla(270,100%,65%,.08),inset 0 1px 0 hsla(270,100%,80%,.06);
+}
+
+.neon-glow{box-shadow:0 0 15px hsla(270,100%,65%,.15),0 0 40px hsla(270,100%,65%,.08),inset 0 1px 0 hsla(270,100%,80%,.1)}
+.neon-text{text-shadow:0 0 10px hsla(270,100%,65%,.5),0 0 30px hsla(270,100%,65%,.2)}
+
+/* Ambient BG */
+.ambient{position:fixed;inset:0;pointer-events:none;z-index:0}
+.ambient .orb1{position:absolute;top:0;left:25%;width:600px;height:600px;border-radius:50%;opacity:.03;background:radial-gradient(circle,hsl(270,100%,65%),transparent 70%)}
+.ambient .orb2{position:absolute;bottom:25%;right:25%;width:500px;height:500px;border-radius:50%;opacity:.02;background:radial-gradient(circle,hsl(280,100%,70%),transparent 70%)}
+
+/* Navbar */
+nav.topbar{position:fixed;top:0;left:0;right:0;z-index:50;background:var(--card);backdrop-filter:blur(24px);border-bottom:1px solid hsla(265,30%,16%,.5)}
+nav .inner{max-width:1400px;margin:0 auto;padding:0 1.5rem;height:64px;display:flex;align-items:center;justify-content:space-between}
+nav .brand{display:flex;align-items:center;gap:.75rem}
+nav .brand .logo{width:32px;height:32px;border-radius:8px;background:hsla(270,100%,65%,.2);display:flex;align-items:center;justify-content:center;box-shadow:0 0 15px hsla(270,100%,65%,.15)}
+nav .brand .logo span{font-family:'Orbitron',sans-serif;color:var(--primary);font-weight:700;font-size:.875rem}
+nav .brand-text{font-family:'Orbitron',sans-serif;font-size:.875rem;letter-spacing:.05em;color:var(--fg)}
+nav .brand-text .hl{color:var(--primary);text-shadow:0 0 10px hsla(270,100%,65%,.5)}
+nav .nav-links{display:flex;gap:2rem}
+nav .nav-links button{background:none;border:none;color:var(--muted);font-size:.875rem;cursor:pointer;position:relative;padding:4px 0;transition:color .2s}
+nav .nav-links button:hover{color:var(--fg)}
+nav .nav-links button::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:1px;background:var(--primary);transition:width .3s}
+nav .nav-links button:hover::after{width:100%}
+nav .actions{display:flex;align-items:center;gap:.75rem}
+nav .icon-btn{width:36px;height:36px;border-radius:8px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;transition:color .2s,border-color .3s}
+nav .icon-btn:hover{color:var(--fg);border-color:var(--border-hover)}
+nav .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;margin-left:4px}
+nav .avatar span{font-size:.75rem;font-weight:600;color:#fff}
+nav .pulse-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--primary);animation:pulse 2s infinite}
+
+/* Main */
+main{position:relative;z-index:10;max-width:1400px;margin:0 auto;padding:96px 1.5rem 4rem}
+
+/* Header */
+.header h1{font-size:1.875rem;font-weight:600;letter-spacing:-.025em}
+.header h1 .hl{color:var(--primary)}
+.header p{font-size:.875rem;color:var(--muted);margin-top:4px}
+
+/* Stat grid */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin:2rem 0 1.5rem}
+@media(max-width:1024px){.stat-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.stat-grid{grid-template-columns:1fr}}
+.stat-card{padding:1.25rem;border-radius:12px;cursor:default}
+.stat-card:hover{transform:translateY(-2px)}
+.stat-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem}
+.stat-icon{width:40px;height:40px;border-radius:8px;background:hsla(270,100%,65%,.1);display:flex;align-items:center;justify-content:center;transition:background .3s}
+.stat-card:hover .stat-icon{background:hsla(270,100%,65%,.2)}
+.stat-icon svg{width:18px;height:18px;stroke:var(--primary);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stat-badge{font-size:.75rem;font-weight:500;padding:2px 8px;border-radius:6px;color:hsl(145,70%,55%);background:hsla(145,70%,55%,.1)}
+.stat-val{font-size:1.5rem;font-weight:600;letter-spacing:-.025em}
+.stat-label{font-size:.75rem;color:var(--muted);margin-top:4px}
+
+/* Main grid */
+.main-grid{display:grid;grid-template-columns:2fr 1fr;gap:1rem;margin-bottom:2rem}
+@media(max-width:1024px){.main-grid{grid-template-columns:1fr}}
+
+/* Graph box */
+.graph-box{border-radius:16px;padding:1.5rem;position:relative;overflow:visible}
+.graph-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;position:relative;z-index:10}
+.graph-header h2{font-size:1.125rem;font-weight:600}
+.graph-header .sub{font-size:.75rem;color:var(--muted);margin-top:2px}
+.legend{display:flex;gap:1rem}
+.legend-item{display:flex;align-items:center;gap:.5rem;font-size:.75rem;color:var(--muted)}
+.legend-dot{width:10px;height:10px;border-radius:50%}
+.chart-area{height:280px;position:relative;z-index:10}
+
+/* Audience box */
+.audience-box{border-radius:16px;padding:1.5rem;position:relative;overflow:hidden}
+.audience-box .inner-glow{position:absolute;inset:0;border-radius:16px;pointer-events:none;box-shadow:inset 0 0 40px hsla(270,100%,65%,.04),inset 0 1px 0 hsla(270,100%,80%,.08)}
+.audience-content{position:relative;z-index:10}
+.audience-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem}
+.audience-header h2{font-size:1.125rem;font-weight:600}
+.audience-header .sub{font-size:.75rem;color:var(--muted);margin-top:2px}
+.audience-header a{font-size:.75rem;color:var(--primary);text-decoration:none;transition:color .2s}
+.audience-header a:hover{color:hsl(275,100%,75%)}
+.audience-mid{display:flex;align-items:center;gap:1.5rem}
+.donut-wrap{width:140px;height:140px;flex-shrink:0;position:relative}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-center .val{font-size:1.25rem;font-weight:700}
+.donut-center .lbl{font-size:10px;color:var(--muted)}
+.device-list{flex:1;display:flex;flex-direction:column;gap:.75rem}
+.device-row{display:flex;align-items:center;justify-content:space-between;cursor:default}
+.device-row:hover .d-name{color:var(--fg)}
+.d-left{display:flex;align-items:center;gap:.625rem}
+.d-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;transition:transform .2s}
+.device-row:hover .d-icon{transform:scale(1.1)}
+.d-icon svg{width:13px;height:13px;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.d-name{font-size:.75rem;color:var(--muted);transition:color .2s}
+.d-right{display:flex;align-items:center;gap:.75rem}
+.d-bar{width:64px;height:4px;border-radius:2px;background:hsla(260,20%,12%,1);overflow:hidden}
+.d-bar-fill{height:100%;border-radius:2px;transition:width .7s}
+.d-pct{font-size:.75rem;font-weight:500;width:32px;text-align:right;font-variant-numeric:tabular-nums}
+.audience-divider{height:1px;background:linear-gradient(90deg,transparent,hsla(270,100%,65%,.2),transparent);margin:1.25rem 0}
+.quick-stats{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.qs-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.75rem;text-align:center;transition:border-color .3s}
+.qs-card:hover{border-color:hsla(270,100%,65%,.2)}
+.qs-card .val{font-size:1.125rem;font-weight:600}
+.qs-card .lbl{font-size:10px;color:var(--muted)}
+
+/* Courses */
+.courses-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+.courses-header h2{font-size:1.25rem;font-weight:600}
+.courses-header .sub{font-size:.75rem;color:var(--muted);margin-top:4px}
+.courses-header a{font-size:.75rem;color:var(--primary);text-decoration:none;font-weight:500;transition:color .2s}
+.courses-header a:hover{color:hsl(275,100%,75%)}
+.courses-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+@media(max-width:1024px){.courses-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.courses-grid{grid-template-columns:1fr}}
+.course-card{border-radius:12px;overflow:hidden;cursor:pointer}
+.course-card:hover{transform:translateY(-3px)}
+.course-thumb{height:144px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.course-thumb .overlay{position:absolute;inset:0;background:linear-gradient(to top,hsla(260,25%,8%,.8),transparent)}
+.course-thumb .play{width:48px;height:48px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;position:relative;z-index:2;transition:transform .3s,box-shadow .3s}
+.course-card:hover .play{transform:scale(1.1);box-shadow:0 0 15px hsla(270,100%,65%,.15)}
+.play svg{width:18px;height:18px;fill:var(--primary);stroke:none;margin-left:2px}
+.course-tag{position:absolute;top:12px;left:12px;font-size:10px;font-weight:500;color:var(--primary);background:hsla(270,100%,65%,.1);padding:4px 8px;border-radius:6px;backdrop-filter:blur(8px);z-index:2}
+.course-body{padding:1rem}
+.course-body h3{font-size:.875rem;font-weight:600;margin-bottom:.75rem;line-height:1.4}
+.course-meta{display:flex;gap:.75rem;font-size:10px;color:var(--muted)}
+.course-meta span{display:flex;align-items:center;gap:4px}
+.course-meta svg{width:10px;height:10px;stroke-width:2;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.course-meta .star{color:hsl(45,100%,55%)}
+.course-meta .star svg{fill:hsl(45,100%,55%);stroke:hsl(45,100%,55%)}
+
+/* Animations */
+@keyframes float-up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes bolt-flash{0%{opacity:0}5%{opacity:1}15%{opacity:.2}20%{opacity:.9}30%{opacity:0}100%{opacity:0}}
+@keyframes spark-shoot{0%{opacity:0;r:0}10%{opacity:1}30%{opacity:.8}50%{opacity:0}100%{opacity:0}}
+
+.anim{animation:float-up .6s cubic-bezier(.16,1,.3,1) both}
+
+.lightning-bolt{animation:bolt-flash ease-out both;will-change:opacity}
+.lightning-spark{animation:spark-shoot 1.5s ease-out infinite;will-change:opacity}
+
+/* Responsive nav links */
+@media(max-width:768px){nav .nav-links{display:none}}
+</style>
+</head>
+<body>
+
+<div class="ambient"><div class="orb1"></div><div class="orb2"></div></div>
+
+<!-- Navbar -->
+<nav class="topbar">
+  <div class="inner">
+    <div class="brand">
+      <div class="logo neon-glow"><span class="font-display">R</span></div>
+      <span class="brand-text font-display">LEARN <span class="hl neon-text">WITH RONY</span></span>
+    </div>
+    <div class="nav-links">
+      <button>Dashboard</button><button>Courses</button><button>Analytics</button><button>Community</button>
+    </div>
+    <div class="actions">
+      <button class="icon-btn"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
+      <button class="icon-btn" style="position:relative"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="pulse-dot"></span></button>
+      <button class="icon-btn"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+      <div class="avatar"><span>R</span></div>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <!-- Header -->
+  <div class="header anim">
+    <h1>Welcome back, <span class="hl neon-text">Rony</span></h1>
+    <p>Here's your content performance overview</p>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="stat-grid">
+    <div class="glass-card stat-card anim" style="animation-delay:.1s">
+      <div class="stat-top">
+        <div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <span class="stat-badge">+12.3%</span>
+      </div>
+      <div class="stat-val">24,847</div>
+      <div class="stat-label">Subscribers</div>
+    </div>
+    <div class="glass-card stat-card anim" style="animation-delay:.18s">
+      <div class="stat-top">
+        <div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <span class="stat-badge">+8.7%</span>
+      </div>
+      <div class="stat-val">1.42M</div>
+      <div class="stat-label">Total Views</div>
+    </div>
+    <div class="glass-card stat-card anim" style="animation-delay:.26s">
+      <div class="stat-top">
+        <div class="stat-icon"><svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+        <span class="stat-badge">+3.1%</span>
+      </div>
+      <div class="stat-val">67.2%</div>
+      <div class="stat-label">Engagement Rate</div>
+    </div>
+    <div class="glass-card stat-card anim" style="animation-delay:.34s">
+      <div class="stat-top">
+        <div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+        <span class="stat-badge">+24</span>
+      </div>
+      <div class="stat-val">342</div>
+      <div class="stat-label">Content Count</div>
+    </div>
+  </div>
+
+  <!-- Graph + Audience -->
+  <div class="main-grid">
+    <div class="glass-card graph-box anim" style="animation-delay:.3s" id="graphBox">
+      <div class="graph-header">
+        <div><h2>Performance Overview</h2><p class="sub">Monthly growth analytics</p></div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-dot" style="background:var(--primary)"></span>Views</span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--accent)"></span>Engagement</span>
+        </div>
+      </div>
+      <div class="chart-area" id="chartArea"></div>
+    </div>
+    <div class="glass-card audience-box neon-glow anim" style="animation-delay:.4s">
+      <div class="inner-glow"></div>
+      <div class="audience-content">
+        <div class="audience-header"><div><h2>Audience</h2><p class="sub">Device breakdown</p></div><a href="#">View All</a></div>
+        <div class="audience-mid">
+          <div class="donut-wrap" id="donutWrap"></div>
+          <div class="device-list" id="deviceList"></div>
+        </div>
+        <div class="audience-divider"></div>
+        <div class="quick-stats">
+          <div class="qs-card"><div class="val">67%</div><div class="lbl">Return Rate</div></div>
+          <div class="qs-card"><div class="val">4m 32s</div><div class="lbl">Avg. Session</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Courses -->
+  <section class="anim" style="animation-delay:.6s">
+    <div class="courses-header"><div><h2>Video Courses</h2><p class="sub">Premium learning content</p></div><a href="#">Browse All →</a></div>
+    <div class="courses-grid" id="coursesGrid"></div>
+  </section>
+</main>
+
+<script>
+// ===== AREA CHART (SVG) =====
+(function(){
+  const data=[
+    {m:"Jan",v:4200,e:2800},{m:"Feb",v:5800,e:3200},{m:"Mar",v:4900,e:3800},
+    {m:"Apr",v:7200,e:4100},{m:"May",v:6800,e:5200},{m:"Jun",v:8900,e:5800},
+    {m:"Jul",v:7800,e:6200},{m:"Aug",v:9400,e:6800},{m:"Sep",v:11200,e:7400},
+    {m:"Oct",v:10100,e:8200},{m:"Nov",v:12800,e:9100},{m:"Dec",v:14200,e:10400}
+  ];
+  const el=document.getElementById("chartArea");
+  const W=el.clientWidth||700,H=280,pad={t:10,r:10,b:30,l:50};
+  const cW=W-pad.l-pad.r,cH=H-pad.t-pad.b;
+  const maxV=15000;
+  const xStep=cW/(data.length-1);
+  const toX=i=>pad.l+i*xStep;
+  const toY=v=>pad.t+cH-(v/maxV)*cH;
+
+  let svg=`<svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">`;
+  svg+=`<defs>
+    <linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="hsl(270,100%,65%)" stop-opacity=".3"/><stop offset="100%" stop-color="hsl(270,100%,65%)" stop-opacity="0"/></linearGradient>
+    <linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="hsl(280,100%,70%)" stop-opacity=".2"/><stop offset="100%" stop-color="hsl(280,100%,70%)" stop-opacity="0"/></linearGradient>
+  </defs>`;
+
+  // Grid lines
+  for(let i=0;i<=4;i++){
+    const y=pad.t+cH*i/4;
+    const val=maxV-maxV*i/4;
+    svg+=`<line x1="${pad.l}" y1="${y}" x2="${W-pad.r}" y2="${y}" stroke="hsla(265,30%,16%,.8)" stroke-dasharray="3 3"/>`;
+    svg+=`<text x="${pad.l-8}" y="${y+4}" fill="hsl(260,10%,50%)" font-size="11" text-anchor="end">${val/1000}k</text>`;
+  }
+  // X labels
+  data.forEach((d,i)=>{
+    svg+=`<text x="${toX(i)}" y="${H-6}" fill="hsl(260,10%,50%)" font-size="11" text-anchor="middle">${d.m}</text>`;
+  });
+
+  // Area + line helper
+  function areaPath(key){
+    let line="M";
+    data.forEach((d,i)=>{line+=(i?` L`:``)+`${toX(i).toFixed(1)},${toY(d[key]).toFixed(1)}`;});
+    let area=line+` L${toX(data.length-1).toFixed(1)},${(pad.t+cH).toFixed(1)} L${toX(0).toFixed(1)},${(pad.t+cH).toFixed(1)} Z`;
+    return{line,area};
+  }
+
+  const vp=areaPath("v"),ep=areaPath("e");
+  svg+=`<path d="${vp.area}" fill="url(#vg)"/><path d="${vp.line}" fill="none" stroke="hsl(270,100%,65%)" stroke-width="2.5"/>`;
+  svg+=`<path d="${ep.area}" fill="url(#eg)"/><path d="${ep.line}" fill="none" stroke="hsl(280,100%,70%)" stroke-width="2" stroke-dasharray="6 3"/>`;
+  svg+=`</svg>`;
+  el.innerHTML=svg;
+})();
+
+// ===== DONUT CHART =====
+(function(){
+  const data=[
+    {name:"Desktop",value:42,color:"hsl(270,100%,65%)",icon:'<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>'},
+    {name:"Mobile",value:34,color:"hsl(280,100%,70%)",icon:'<rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>'},
+    {name:"Tablet",value:15,color:"hsl(265,80%,45%)",icon:'<rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>'},
+    {name:"Other",value:9,color:"hsl(260,30%,25%)",icon:'<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>'}
+  ];
+  const total=data.reduce((a,d)=>a+d.value,0);
+  const cx=70,cy=70,R=62,r=42,pad=3*Math.PI/180;
+  let svg=`<svg width="140" height="140" viewBox="0 0 140 140">`;
+  svg+=`<defs><filter id="dg"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  let angle=-Math.PI/2;
+  data.forEach(d=>{
+    const sweep=d.value/total*2*Math.PI;
+    const a1=angle+pad/2,a2=angle+sweep-pad/2;
+    const x1o=cx+R*Math.cos(a1),y1o=cy+R*Math.sin(a1);
+    const x2o=cx+R*Math.cos(a2),y2o=cy+R*Math.sin(a2);
+    const x1i=cx+r*Math.cos(a2),y1i=cy+r*Math.sin(a2);
+    const x2i=cx+r*Math.cos(a1),y2i=cy+r*Math.sin(a1);
+    const large=sweep>Math.PI?1:0;
+    svg+=`<path d="M${x1o},${y1o} A${R},${R} 0 ${large} 1 ${x2o},${y2o} L${x1i},${y1i} A${r},${r} 0 ${large} 0 ${x2i},${y2i} Z" fill="${d.color}" filter="url(#dg)"/>`;
+    angle+=sweep;
+  });
+  svg+=`</svg>`;
+  const wrap=document.getElementById("donutWrap");
+  wrap.innerHTML=svg+`<div class="donut-center"><span class="val">18.4k</span><span class="lbl">Total</span></div>`;
+
+  // Device list
+  const list=document.getElementById("deviceList");
+  list.innerHTML=data.map(d=>`
+    <div class="device-row">
+      <div class="d-left">
+        <div class="d-icon" style="background:${d.color}20"><svg viewBox="0 0 24 24" style="stroke:${d.color}">${d.icon}</svg></div>
+        <span class="d-name">${d.name}</span>
+      </div>
+      <div class="d-right">
+        <div class="d-bar"><div class="d-bar-fill" style="width:${d.value}%;background:linear-gradient(90deg,${d.color},${d.color}90);box-shadow:0 0 6px ${d.color}40"></div></div>
+        <span class="d-pct">${d.value}%</span>
+      </div>
+    </div>`).join("");
+})();
+
+// ===== COURSES =====
+(function(){
+  const courses=[
+    {title:"Advanced React Patterns",cat:"Frontend",dur:"4h 32m",stu:"2.4k",rat:4.9,g:"linear-gradient(135deg,hsla(270,100%,65%,.3),hsla(280,100%,70%,.2))"},
+    {title:"System Design Masterclass",cat:"Architecture",dur:"6h 15m",stu:"3.1k",rat:4.8,g:"linear-gradient(135deg,hsla(265,80%,45%,.3),hsla(270,100%,65%,.2))"},
+    {title:"TypeScript Deep Dive",cat:"Language",dur:"5h 48m",stu:"1.8k",rat:4.9,g:"linear-gradient(135deg,hsla(280,100%,70%,.3),hsla(265,80%,45%,.2))"},
+    {title:"Node.js Performance",cat:"Backend",dur:"3h 20m",stu:"1.2k",rat:4.7,g:"linear-gradient(135deg,hsla(270,100%,65%,.2),hsla(265,80%,45%,.3))"}
+  ];
+  const grid=document.getElementById("coursesGrid");
+  grid.innerHTML=courses.map(c=>`
+    <div class="glass-card course-card">
+      <div class="course-thumb" style="background:${c.g}">
+        <div class="overlay"></div>
+        <div class="play"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div>
+        <span class="course-tag">${c.cat}</span>
+      </div>
+      <div class="course-body">
+        <h3>${c.title}</h3>
+        <div class="course-meta">
+          <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${c.dur}</span>
+          <span><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>${c.stu}</span>
+          <span class="star"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>${c.rat}</span>
+        </div>
+      </div>
+    </div>`).join("");
+})();
+
+// ===== LIGHTNING BORDER =====
+(function(){
+  const box=document.getElementById("graphBox");
+  const svgNS="http://www.w3.org/2000/svg";
+
+  function jaggedPath(x1,y1,x2,y2,segs,jitter,branchChance){
+    const dx=(x2-x1)/segs,dy=(y2-y1)/segs;
+    const len=Math.sqrt(dy*dy+dx*dx)||1;
+    const nx=-dy/len,ny=dx/len;
+    let d=`M${x1.toFixed(1)},${y1.toFixed(1)}`,branches="";
+    for(let i=1;i<=segs;i++){
+      const off=(Math.random()-.5)*2*jitter;
+      const px=x1+dx*i+nx*off,py=y1+dy*i+ny*off;
+      d+=` L${px.toFixed(1)},${py.toFixed(1)}`;
+      if(i<segs&&Math.random()<branchChance){
+        const bLen=jitter*(1+Math.random()*2);
+        const bA=(Math.random()-.5)*Math.PI*.8;
+        const bD=Math.atan2(y2-y1,x2-x1)+bA;
+        const bx=px+Math.cos(bD)*bLen,by=py+Math.sin(bD)*bLen;
+        const mx=px+(bx-px)*.4+(Math.random()-.5)*jitter*.5;
+        const my=py+(by-py)*.4+(Math.random()-.5)*jitter*.5;
+        branches+=` M${px.toFixed(1)},${py.toFixed(1)} L${mx.toFixed(1)},${my.toFixed(1)} L${bx.toFixed(1)},${by.toFixed(1)}`;
+      }
+    }
+    return d+branches;
+  }
+
+  function render(){
+    const old=box.querySelector(".lightning-svg");
+    if(old)old.remove();
+    const w=box.offsetWidth,h=box.offsetHeight;
+    const svg=document.createElementNS(svgNS,"svg");
+    svg.setAttribute("width",w);svg.setAttribute("height",h);
+    svg.setAttribute("viewBox",`0 0 ${w} ${h}`);
+    svg.style.cssText="position:absolute;inset:0;pointer-events:none;z-index:1;overflow:visible";
+    svg.classList.add("lightning-svg");
+
+    // Filters
+    svg.innerHTML=`<defs>
+      <filter id="lgH"><feGaussianBlur stdDeviation="4" result="b1"/><feGaussianBlur stdDeviation="8" result="b2"/><feMerge><feMergeNode in="b2"/><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="lgL"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="spG"><feGaussianBlur stdDeviation="3"/></filter>
+    </defs>
+    <rect x="0" y="0" width="${w}" height="${h}" rx="16" fill="none" stroke="hsla(270,100%,65%,.08)" stroke-width="1"/>`;
+
+    const peri=2*(w+h);
+    const toXY=p=>{p=((p%peri)+peri)%peri;if(p<w)return[2+p,2];if(p<w+h)return[w-2,2+(p-w)];if(p<2*w+h)return[w-2-(p-w-h),h-2];return[2,h-2-(p-2*w-h)]};
+
+    for(let i=0;i<18;i++){
+      const sp=Math.random()*peri,sl=40+Math.random()*100;
+      const[x1,y1]=toXY(sp),[x2,y2]=toXY(sp+sl);
+      const segs=6+Math.floor(Math.random()*8),jit=3+Math.random()*8;
+      const d=jaggedPath(x1,y1,x2,y2,segs,jit,.2);
+      const bw=.8+Math.random()*2,del=Math.random()*3,dur=.15+Math.random()*.6;
+      const glow=3+Math.random()*8;
+      // Aura
+      const a=document.createElementNS(svgNS,"path");
+      a.setAttribute("d",d);a.setAttribute("fill","none");
+      a.setAttribute("stroke","hsla(270,100%,70%,.3)");a.setAttribute("stroke-width",bw+glow);
+      a.setAttribute("stroke-linecap","round");a.setAttribute("stroke-linejoin","round");
+      a.setAttribute("filter","url(#spG)");a.classList.add("lightning-bolt");
+      a.style.animationDelay=del+"s";a.style.animationDuration=(dur+.3)+"s";
+      svg.appendChild(a);
+      // Mid
+      const m=document.createElementNS(svgNS,"path");
+      m.setAttribute("d",d);m.setAttribute("fill","none");
+      m.setAttribute("stroke","hsla(270,100%,65%,.7)");m.setAttribute("stroke-width",bw);
+      m.setAttribute("stroke-linecap","round");m.setAttribute("stroke-linejoin","round");
+      m.setAttribute("filter","url(#lgH)");m.classList.add("lightning-bolt");
+      m.style.animationDelay=del+"s";m.style.animationDuration=(dur+.1)+"s";
+      svg.appendChild(m);
+      // Core
+      const c=document.createElementNS(svgNS,"path");
+      c.setAttribute("d",d);c.setAttribute("fill","none");
+      c.setAttribute("stroke","hsla(275,100%,85%,.95)");c.setAttribute("stroke-width",bw*.4);
+      c.setAttribute("stroke-linecap","round");c.setAttribute("stroke-linejoin","round");
+      c.setAttribute("filter","url(#lgL)");c.classList.add("lightning-bolt");
+      c.style.animationDelay=del+"s";c.style.animationDuration=dur+"s";
+      svg.appendChild(c);
+    }
+    // Sparks
+    for(let i=0;i<24;i++){
+      const pos=Math.random()*peri;
+      let cx,cy,ang;
+      if(pos<w){cx=pos;cy=0;ang=-Math.PI/2+(Math.random()-.5)*1.2}
+      else if(pos<w+h){cx=w;cy=pos-w;ang=(Math.random()-.5)*1.2}
+      else if(pos<2*w+h){cx=w-(pos-w-h);cy=h;ang=Math.PI/2+(Math.random()-.5)*1.2}
+      else{cx=0;cy=h-(pos-2*w-h);ang=Math.PI+(Math.random()-.5)*1.2}
+      const dist=4+Math.random()*12,r=.5+Math.random()*1.5;
+      const sc=document.createElementNS(svgNS,"circle");
+      sc.setAttribute("cx",cx+Math.cos(ang)*dist);sc.setAttribute("cy",cy+Math.sin(ang)*dist);
+      sc.setAttribute("r",r);sc.setAttribute("fill","hsla(275,100%,85%,.9)");
+      sc.setAttribute("filter","url(#lgL)");sc.classList.add("lightning-spark");
+      sc.style.animationDelay=Math.random()*4+"s";
+      svg.appendChild(sc);
+      const ln=document.createElementNS(svgNS,"line");
+      ln.setAttribute("x1",cx);ln.setAttribute("y1",cy);
+      ln.setAttribute("x2",cx+Math.cos(ang)*dist*.7);ln.setAttribute("y2",cy+Math.sin(ang)*dist*.7);
+      ln.setAttribute("stroke","hsla(270,100%,75%,.4)");ln.setAttribute("stroke-width",.5);
+      ln.classList.add("lightning-spark");ln.style.animationDelay=Math.random()*4+"s";
+      svg.appendChild(ln);
+    }
+    box.appendChild(svg);
+  }
+  render();
+  setInterval(render,800);
+})();
+</script>
+</body>
+</html>
